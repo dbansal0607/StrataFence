@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, Sparkles, XCircle } from "lucide-react";
@@ -8,11 +8,13 @@ import { api } from "@/lib/api";
 
 function RecoveryInner() {
   const searchParams = useSearchParams();
-  const runFilter = searchParams.get("runId");
+  const initialRun = searchParams.get("runId");
+  const [selectedRunId, setSelectedRunId] = useState<string>(initialRun || "all");
 
   const { data: incidents } = useQuery({
-    queryKey: ["rec-incidents", runFilter],
-    queryFn: () => (runFilter ? api.getRunIncidents(runFilter) : api.listIncidents()),
+    queryKey: ["rec-incidents", selectedRunId],
+    queryFn: () =>
+      selectedRunId !== "all" ? api.getRunIncidents(selectedRunId) : api.listIncidents(),
   });
 
   const { data: plans } = useQuery({
@@ -20,20 +22,52 @@ function RecoveryInner() {
     queryFn: api.listRecoveries,
   });
 
-  const filteredPlans = runFilter
-    ? (plans || []).filter((p) => p.run_id === runFilter)
-    : plans || [];
+  const uniqueRuns = Array.from(new Set((plans || []).map((p) => p.run_id)));
+
+  useEffect(() => {
+    if (!initialRun && selectedRunId === "all" && uniqueRuns.length > 0) {
+      setSelectedRunId(uniqueRuns[0]);
+    }
+  }, [initialRun, selectedRunId, uniqueRuns]);
+
+  const filteredPlans =
+    selectedRunId !== "all"
+      ? (plans || []).filter((p) => p.run_id === selectedRunId)
+      : plans || [];
 
   return (
     <div className="space-y-5">
-      <div className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
-        <h1 className="flex items-center gap-2 text-lg font-semibold text-ink">
-          <Sparkles className="h-5 w-5 text-[#1C8254]" />
-          Recovery Center — Minimum-Intervention Verified Plans
-        </h1>
-        <p className="mt-1 text-xs text-muted">
-          Every candidate recovery plan is counterfactually simulated against all mandatory invariants before selection and gateway execution.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-surface p-5 shadow-sm">
+        <div>
+          <h1 className="flex items-center gap-2 text-lg font-semibold text-ink">
+            <Sparkles className="h-5 w-5 text-[#1C8254]" />
+            Recovery Center — Minimum-Intervention Verified Plans
+          </h1>
+          <p className="mt-1 text-xs text-muted">
+            Every candidate recovery plan is counterfactually simulated against all mandatory invariants before selection and gateway execution.
+          </p>
+        </div>
+
+        {uniqueRuns.length > 0 && (
+          <div className="flex items-center gap-2">
+            <label htmlFor="rec-run-select" className="text-xs font-medium text-muted">
+              Filter Run:
+            </label>
+            <select
+              id="rec-run-select"
+              value={selectedRunId}
+              onChange={(e) => setSelectedRunId(e.target.value)}
+              className="rounded-xl border border-border bg-canvas px-3 py-1.5 font-mono text-xs text-ink"
+            >
+              <option value="all">All Runs ({plans?.length || 0} plans)</option>
+              {uniqueRuns.map((rid) => (
+                <option key={rid} value={rid}>
+                  {rid}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
       {filteredPlans.length === 0 ? (

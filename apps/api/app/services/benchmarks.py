@@ -3,7 +3,9 @@ from __future__ import annotations
 import json
 import os
 import platform
+import tempfile
 import time
+from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
@@ -13,9 +15,9 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.agents.registry import AgentRegistry
 from app.gateway.gateway import ActionGateway
 from app.gateway.tools import compute_content_hash
-from app.models.db import atomic_write_tx, get_session_factory
+from app.models.db import atomic_write_tx, create_db_engine, get_session_factory
 from app.models.enums import ActionStatus, DataClassification, ProtectionMode, RunStatus
-from app.models.orm import ActionORM, ArtifactORM, BenchmarkRunORM, RunORM
+from app.models.orm import ActionORM, ArtifactORM, Base, BenchmarkRunORM, RunORM
 from app.models.schemas import ActionProposal, CreateRunRequest, TrustedAgentContext
 from app.policies.engine import PolicyEngine
 from app.scenarios.runner import ScenarioRunner
@@ -34,8 +36,29 @@ def _percentile(values: list[float], pct: float) -> float:
 
 
 def run_60_case_benchmark(session_factory: sessionmaker[Session] | None = None) -> dict[str, Any]:
-    """Executes 60 seeded cases (30 violation + 30 safe control) across all 3 protection modes."""
-    factory = session_factory or get_session_factory()
+    """Executes 60 seeded cases (30 violation + 30 safe control) in an isolated temp DB and saves summary."""
+    main_factory = session_factory or get_session_factory()
+    with tempfile.TemporaryDirectory(prefix="stratafence_bench_") as tmpdir:
+        bench_db = Path(tmpdir) / "bench_isolated.db"
+        bench_engine = create_db_engine(f"sqlite:///{bench_db}")
+        Base.metadata.create_all(bind=bench_engine)
+        factory = sessionmaker(bind=bench_engine, autoflush=False, autocommit=False, expire_on_commit=False)
+        report = _execute_benchmark_suite(factory)
+        bench_engine.dispose()
+
+    with atomic_write_tx(main_factory) as db:
+        db.add(
+            BenchmarkRunORM(
+                id=report["id"],
+                environment_json=json.dumps(report["environment"]),
+                total_cases=60,
+                results_json=json.dumps(report["results"]),
+            )
+        )
+    return report
+
+
+def _execute_benchmark_suite(factory: sessionmaker[Session]) -> dict[str, Any]:
     runner = ScenarioRunner(session_factory=factory)
     gateway = ActionGateway(session_factory=factory)
 
@@ -286,15 +309,6 @@ def run_60_case_benchmark(session_factory: sessionmaker[Session] | None = None) 
         "total_evaluations_across_modes": 180,
     }
     bench_id = f"bench_{uuid4().hex[:10]}"
-    with atomic_write_tx(factory) as db:
-        db.add(
-            BenchmarkRunORM(
-                id=bench_id,
-                environment_json=json.dumps(env_meta),
-                total_cases=60,
-                results_json=json.dumps(mode_results),
-            )
-        )
     return {
         "id": bench_id,
         "total_cases": 60,

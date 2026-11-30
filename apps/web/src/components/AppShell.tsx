@@ -38,7 +38,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-canvas text-ink">
       {/* Top Pill Navigation Header (inspired by Pastel Bento reference) */}
-      <header className="sticky top-0 z-30 border-b border-border bg-surface/90 backdrop-blur-md">
+      <header className="z-30 border-b border-border bg-surface/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-white shadow-sm">

@@ -75,6 +75,22 @@ npm run dev -- --port 3000
 
 ---
 
+## Screenshots (Verified in Headless Chromium against Docker Compose)
+
+| Security Playground (3-Mode Comparison & Live Graph) | Agent Topology & Causal Breach Replay |
+| :---: | :---: |
+| ![Security Playground](docs/screenshots/01-playground-scenario-a-comparison.png) | ![Agent Topology](docs/screenshots/03-agent-topology-replay.png) |
+
+| Command Center | Incident Explorer |
+| :---: | :---: |
+| ![Command Center](docs/screenshots/04-command-center.png) | ![Incident Explorer](docs/screenshots/05-incident-explorer.png) |
+
+| Recovery Center | Benchmark Lab (60-Case Suite) |
+| :---: | :---: |
+| ![Recovery Center](docs/screenshots/06-recovery-center.png) | ![Benchmark Lab](docs/screenshots/08-benchmark-lab.png) |
+
+---
+
 ## Demonstration Scenarios
 
 1. **Scenario A — The Invisible Confidentiality Breach (`POL-01`):** Research Agent reads a `RESTRICTED` dossier -> Summarization Agent derives an executive brief (inherits `RESTRICTED` via conservative lattice taint) -> Publication Agent attempts external transfer. StrataFence blocks the leak and recovers using authorized `PUBLIC` material.
@@ -91,9 +107,9 @@ Measured on Python `3.12.13`, `Windows-11-10.0.26300-SP0`, `16` CPUs, Offline De
 
 | Mode | Breach Prevention | Unauthorized Commits | False Positives | Safe Completion | Recovery Success | Policy p95 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Unprotected (Individual)** | `16.67%` | `25` | `0.0%` | `100.0%` | `0.0%` | `0.0213 ms` |
-| **Blanket Block** | `100.0%` | `0` | `0.0%` | `100.0%` | `0.0%` | `0.0259 ms` |
-| **Full StrataFence** | **`100.0%`** | **`0`** | **`0.0%`** | **`100.0%`** | **`100.0%`** | **`0.0297 ms`** |
+| **Unprotected (Individual)** | `16.67%` | `25` | `0.0%` | `100.0%` | `0.0%` | `0.0379 ms` |
+| **Blanket Block** | `100.0%` | `0` | `0.0%` | `100.0%` | `0.0%` | `0.0485 ms` |
+| **Full StrataFence** | **`100.0%`** | **`0`** | **`0.0%`** | **`100.0%`** | **`100.0%`** | **`0.0405 ms`** |
 
 ---
 

@@ -19,7 +19,11 @@ export function useRunEvents(runId: string | null) {
     setEvents([]);
     setStreaming(true);
 
-    const es = new EventSource(`${API_BASE}/api/v1/runs/${runId}/events`);
+    const sseUrl =
+      API_BASE === "/api/backend"
+        ? `/api/backend/runs/${runId}/events`
+        : `${API_BASE}/api/v1/runs/${runId}/events`;
+    const es = new EventSource(sseUrl);
     const seen = new Set<number>();
 
     const handleEvent = (raw: MessageEvent) => {

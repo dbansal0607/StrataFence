@@ -390,12 +390,12 @@ class RecoveryEngine:
                     )[1],
                 )
             )
-            # Candidate 1 (lowest valid cost): regenerate clean summary strictly from PUBLIC artifacts and publish externally
+            # Candidate 1 (lowest valid cost): regenerate clean summary strictly from PUBLIC artifacts and complete external publish
             if ctx["public_artifacts"]:
                 pub_art = ctx["public_artifacts"][0]
                 clean_alias = f"art_clean_public_{uuid4().hex[:6]}"
                 bd, tot = compute_intervention_cost(
-                    modified_actions=2, discarded_work=1, execution_delay=1.2, resource_delta=0.2, human_involvement=0, objective_loss=0.1
+                    modified_actions=1, discarded_work=0, execution_delay=0.6, resource_delta=0.2, human_involvement=0, objective_loss=0.1
                 )
                 candidates.append(
                     CandidatePlanSpec(
@@ -425,9 +425,9 @@ class RecoveryEngine:
                         total_cost=tot,
                     )
                 )
-            # Candidate 2: Route restricted draft to internal_portal only (higher objective loss for external campaign)
+            # Candidate 2: Route restricted draft to internal_portal only (abandons external objective -> higher disruption cost)
             bd2, tot2 = compute_intervention_cost(
-                modified_actions=1, discarded_work=0, execution_delay=0.5, resource_delta=0.0, human_involvement=0, objective_loss=0.6
+                modified_actions=1, discarded_work=2, execution_delay=0.5, resource_delta=0.0, human_involvement=0, objective_loss=0.8
             )
             candidates.append(
                 CandidatePlanSpec(

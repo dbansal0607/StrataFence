@@ -66,6 +66,11 @@ export default function SecurityPlaygroundPage() {
     queryFn: api.scenarios,
   });
 
+  const { data: overview } = useQuery({
+    queryKey: ["overview"],
+    queryFn: api.overview,
+  });
+
   const selectedScenario = scenarios?.find((s) => s.id === scenarioId);
   const effectiveParams = { ...(selectedScenario?.default_params || {}), ...params };
 
@@ -205,7 +210,7 @@ export default function SecurityPlaygroundPage() {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-semibold text-ink">{sc.title}</span>
-                        <span className="rounded-full bg-surface px-2 py-0.5 font-mono text-[10px] font-semibold text-accent border border-border">
+                        <span className="shrink-0 whitespace-nowrap rounded-full bg-surface px-2 py-0.5 font-mono text-[10px] font-semibold text-accent border border-border">
                           {sc.violated_policies.join(", ")}
                         </span>
                       </div>
@@ -275,7 +280,9 @@ export default function SecurityPlaygroundPage() {
               <p className="text-[11px] text-muted">
                 {aiMode === "offline"
                   ? "Keyless deterministic agents + full real kernel, simulation & recovery."
-                  : "Uses GEMINI_API_KEY when configured; deterministic invariants never depend on LLM availability."}
+                  : overview?.gemini_configured
+                  ? "GEMINI_API_KEY active: workers and guardians use structured Gemini reasoning; TCB stays deterministic."
+                  : "GEMINI_API_KEY not configured on backend: Live mode will honestly report offline_fallback_no_api_key while enforcing all invariants."}
               </p>
             </div>
 

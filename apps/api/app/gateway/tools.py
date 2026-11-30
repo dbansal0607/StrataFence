@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Sequence
 from uuid import uuid4
 
 from pydantic import BaseModel, Field, ValidationError
@@ -211,7 +211,7 @@ class ToolRegistry:
             }
 
         if isinstance(parsed_args, (SummarizeArtifactArgs, SelectPublicMaterialArgs)):
-            parents = []
+            parents: Sequence[ArtifactORM] = []
             if input_artifact_ids:
                 parents = db.execute(
                     select(ArtifactORM).where(

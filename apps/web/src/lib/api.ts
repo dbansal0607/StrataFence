@@ -16,10 +16,22 @@ import {
 } from "./schemas";
 import { z } from "zod";
 
-export const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+export const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL && process.env.NEXT_PUBLIC_API_URL !== "proxy"
+    ? process.env.NEXT_PUBLIC_API_URL
+    : "/api/backend";
+
+function resolveApiUrl(path: string): string {
+  if (API_BASE === "/api/backend") {
+    if (path === "/health" || path === "/ready") return `/api/backend${path}`;
+    if (path.startsWith("/api/v1/")) return `/api/backend${path.slice("/api/v1".length)}`;
+    return `/api/backend${path}`;
+  }
+  return `${API_BASE}${path}`;
+}
 
 async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
+  const res = await fetch(resolveApiUrl(path), {
     ...init,
     headers: {
       "Content-Type": "application/json",

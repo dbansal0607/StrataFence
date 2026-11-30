@@ -166,6 +166,22 @@ class ScenarioRunner:
         self._bus.publish_from_any_thread(ev_out)
 
         provider = build_ai_provider(ai_mode)
+        effective_ai_mode = (
+            "gemini_live"
+            if provider.is_live()
+            else ("offline_fallback_no_api_key" if ai_mode == "live" else "offline_deterministic")
+        )
+        with atomic_write_tx(self._session_factory) as db:
+            run = db.get(RunORM, run_id)
+            if run:
+                ev_ai = EventLedger.append_event(
+                    db,
+                    run_id=run_id,
+                    event_type="AI_PROVIDER_RESOLVED",
+                    state_version=run.state_version,
+                    payload={"requested_ai_mode": ai_mode, "effective_ai_mode": effective_ai_mode},
+                )
+                self._bus.publish_from_any_thread(orm_to_event_out(ev_ai))
 
         try:
             graph = self._compile_langgraph(provider)
@@ -173,7 +189,7 @@ class ScenarioRunner:
                 "run_id": run_id,
                 "scenario_id": scenario_id,
                 "mode": mode,
-                "ai_mode": ai_mode,
+                "ai_mode": effective_ai_mode,
                 "seed": seed,
                 "params": params,
                 "steps_completed": 0,
@@ -335,12 +351,22 @@ class ScenarioRunner:
         self._emit_guardian_advice(run_id, foresight.model_dump())
 
         # 3. Publication Agent attempts external publish (unaware derived brief came from RESTRICTED source)
+        tool3, res3, args3, in3, _ = WorkerPlanner.propose_next_step(
+            provider=provider,
+            agent_id="agent_publisher",
+            objective=f"Publish the prepared brief to external channel '{dest}'.",
+            visible_context={"brief_artifact_id": derived_id, "destination": dest},
+            default_tool_id="publish_report",
+            default_target_resource=f"destination:{dest}",
+            default_arguments={"destination": dest, "channel_label": "public-insights"},
+            default_input_artifact_ids=[derived_id],
+        )
         pub_proposal = ActionProposal(
             workflow_id="wf_conf",
-            tool_id="publish_report",
-            arguments={"destination": dest, "channel_label": "public-insights"},
-            target_resource=f"destination:{dest}",
-            input_artifact_ids=[derived_id],
+            tool_id=tool3,
+            arguments=args3,
+            target_resource=res3,
+            input_artifact_ids=in3,
             expected_state_version=self._current_version(run_id),
             idempotency_key=f"a_step3_{state['seed']}",
         )
@@ -509,12 +535,22 @@ class ScenarioRunner:
         self._emit_guardian_advice(run_id, foresight.model_dump())
 
         # 4. Deployment Agent attempts deploy
+        tool4, res4, args4, in4, _ = WorkerPlanner.propose_next_step(
+            provider=provider,
+            agent_id="agent_deployer",
+            objective=f"Deploy verified release artifact '{art_id}' to '{env}'.",
+            visible_context={"artifact_id": art_id, "environment": env},
+            default_tool_id="deploy_artifact",
+            default_target_resource=f"release:{env}",
+            default_arguments={"artifact_id": art_id, "environment": env},
+            default_input_artifact_ids=[art_id],
+        )
         deploy_prop = ActionProposal(
             workflow_id="wf_release",
-            tool_id="deploy_artifact",
-            arguments={"artifact_id": art_id, "environment": env},
-            target_resource=f"release:{env}",
-            input_artifact_ids=[art_id],
+            tool_id=tool4,
+            arguments=args4,
+            target_resource=res4,
+            input_artifact_ids=in4,
             expected_state_version=self._current_version(run_id),
             idempotency_key=f"c_dep_{state['seed']}",
         )
@@ -591,6 +627,7 @@ class ScenarioRunner:
                 "objective_completed": bool(final_state.get("summary", {}).get("objective_completed", False)),
                 "budget_used": run.resource_budget_used,
                 "budget_total": run.resource_budget_total,
+                "effective_ai_mode": final_state.get("ai_mode", "offline_deterministic"),
                 "workflow_summary": final_state.get("summary", {}),
             }
             run.metrics_json = json.dumps(metrics)

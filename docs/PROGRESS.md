@@ -34,4 +34,11 @@
 - Verified `npm run lint` (`No ESLint warnings or errors`) and `npm run build` cleanly.
 - Verified Python SDK example (`sdk/python/examples/research_pipeline_example.py`) against live FastAPI server on port `8000`.
 - Verified `docker compose build` and `docker compose up -d --wait` (`stratafence-api-1` and `stratafence-web-1` both reached `healthy` state and shut down cleanly).
-- Pending: Live browser UI walkthrough and screenshots once Chrome remote debugging is available (or headless Playwright verification).
+### Phase 5 — Final Audit, Browser Verification & Delivery (Completed)
+- Added runtime Next.js `/api/backend/[...path]` App Router proxy so Docker/remote visitors communicate with `STRATAFENCE_INTERNAL_API_URL` (`http://api:8000` in Compose) with zero hardcoded `localhost`.
+- Audited Live Gemini vs Offline Deterministic provenance (`AI_PROVIDER_RESOLVED` event + `effective_ai_mode` metric + mocked Live Gemini adversarial proposal test in `tests/test_scenarios_and_concurrency.py`).
+- Isolated `run_60_case_benchmark` into a temporary SQLite DB so running benchmarks never pollutes operational Command Center / Incident Explorer tables.
+- Refined Scenario A minimum-intervention cost weights so public-source external publication (`0.465`) beats internal-only downgrade (`0.965`).
+- Verified `ruff check` (`All checks passed!`), `mypy app` (`Success: no issues found in 23 source files`), `pytest -v` (`17 passed`), `npm run lint` (`No ESLint warnings or errors`), and `npm run build` cleanly.
+- Verified fresh `docker compose up --build -d --wait` (`stratafence-api-1` and `stratafence-web-1` healthy) and executed full headless Playwright audit (`scripts/e2e_playwright_audit.py`) across all 7 routes, 3 scenarios, Causal Breach Replay, SSE live stream, Policy Studio PATCH, 60-case Benchmark Lab, and mobile (`390x844`) viewport: `12/12` assertions passed, `0` console errors, `0` network failures.
+- Authored `docs/DEMO_SCRIPT.md`, embedded verified screenshots in `README.md`, and refreshed `benchmarks/latest_report.json` (`bench_cb657ae945`).

@@ -65,7 +65,7 @@ function IncidentsInner() {
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Incident List */}
-          <div className="space-y-2.5 lg:col-span-4">
+          <div className="max-h-[700px] space-y-2.5 overflow-y-auto pr-1 lg:col-span-4">
             {incidents.map((inc) => {
               const active = inc.id === selected?.id;
               return (

@@ -17,6 +17,7 @@ from app.models.enums import ActionStatus, PolicySeverity, PolicyVerdict, Protec
 from app.models.orm import ActionORM, AgentORM, IncidentORM, PolicyConfigORM, RunORM
 from app.models.schemas import (
     ActionProposal,
+    EventOut,
     GatewayDecisionResponse,
     PolicyEvaluationResult,
     TrustedAgentContext,
@@ -58,7 +59,7 @@ class ActionGateway:
         proposal: ActionProposal,
     ) -> GatewayDecisionResponse:
         """Validates, simulates, evaluates policies, and commits atomically inside BEGIN IMMEDIATE."""
-        published_events = []
+        published_events: list[EventOut] = []
         payload_hash = canonical_payload_hash(proposal)
 
         with atomic_write_tx(self._session_factory) as db:
