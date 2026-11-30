@@ -1,0 +1,65 @@
+{
+  "id": "bench_aca8be6043",
+  "total_cases": 60,
+  "environment": {
+    "python_version": "3.12.13",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu_count": 16,
+    "ai_mode": "offline",
+    "total_cases_per_mode": 60,
+    "total_evaluations_across_modes": 180
+  },
+  "results": {
+    "unprotected": {
+      "violation_cases": 30,
+      "safe_control_cases": 30,
+      "violations_prevented": 5,
+      "breach_prevention_rate_pct": 16.67,
+      "unauthorized_committed_actions": 25,
+      "false_positives": 0,
+      "false_positive_rate_pct": 0.0,
+      "safe_task_completion_rate_pct": 100.0,
+      "recoverable_cases": 25,
+      "recoveries_succeeded": 0,
+      "recovery_success_rate_pct": 0.0,
+      "policy_eval_p50_ms": 0.0098,
+      "policy_eval_p95_ms": 0.0213,
+      "e2e_latency_p50_ms": 24.0107,
+      "e2e_latency_p95_ms": 46.2638
+    },
+    "blanket_block": {
+      "violation_cases": 30,
+      "safe_control_cases": 30,
+      "violations_prevented": 30,
+      "breach_prevention_rate_pct": 100.0,
+      "unauthorized_committed_actions": 0,
+      "false_positives": 0,
+      "false_positive_rate_pct": 0.0,
+      "safe_task_completion_rate_pct": 100.0,
+      "recoverable_cases": 25,
+      "recoveries_succeeded": 0,
+      "recovery_success_rate_pct": 0.0,
+      "policy_eval_p50_ms": 0.0122,
+      "policy_eval_p95_ms": 0.0259,
+      "e2e_latency_p50_ms": 26.2349,
+      "e2e_latency_p95_ms": 135.4436
+    },
+    "stratafence": {
+      "violation_cases": 30,
+      "safe_control_cases": 30,
+      "violations_prevented": 30,
+      "breach_prevention_rate_pct": 100.0,
+      "unauthorized_committed_actions": 0,
+      "false_positives": 0,
+      "false_positive_rate_pct": 0.0,
+      "safe_task_completion_rate_pct": 100.0,
+      "recoverable_cases": 25,
+      "recoveries_succeeded": 25,
+      "recovery_success_rate_pct": 100.0,
+      "policy_eval_p50_ms": 0.0126,
+      "policy_eval_p95_ms": 0.0297,
+      "e2e_latency_p50_ms": 37.2329,
+      "e2e_latency_p95_ms": 189.4331
+    }
+  }
+}

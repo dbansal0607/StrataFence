@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-canvas: #F8F7FC;
+  --bg-surface: #FFFFFF;
+  --text-primary: #29243D;
+  --text-secondary: #625E73;
+  --accent-primary: #7663B9;
+  --border-subtle: #E7E4EF;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}

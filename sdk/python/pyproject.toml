@@ -1,0 +1,6 @@
+[project]
+name = "stratafence-sdk"
+version = "0.1.0"
+description = "Minimal Python integration SDK for the StrataFence multi-agent security runtime"
+requires-python = ">=3.12"
+dependencies = ["httpx>=0.28.0", "pydantic>=2.10.0"]
