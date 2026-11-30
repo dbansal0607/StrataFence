@@ -26,5 +26,12 @@
   - StrataFence: `100.0%` breach prevention, `0` unauthorized actions, `0.0%` false positive rate, `100.0%` safe task completion, `100.0%` recovery success (`25/25`), policy check `p50=0.0126 ms` / `p95=0.0297 ms`.
 - Verified `15/15` Pytest tests and `ruff check` passing with zero errors.
 
-### Phase 3 — Pastel Bento Frontend & Causal Breach Replay (In Progress)
-- Building Next.js App Router UI in `apps/web/`.
+### Phase 3 & 4 — Pastel Bento Frontend, Docker & Integration Verification (Completed)
+- Implemented all 7 Next.js App Router views in `apps/web/src/app/` using the Pastel Bento design system (`#F8F7FC` canvas, `#FFFFFF` cards, `#7663B9` accent):
+  - Security Playground (`/`): 3-mode comparison, Offline/Live Gemini mode switch, live SSE stream, and embedded provenance graph.
+  - Agent Topology (`/topology`): React Flow DAG + Causal Breach Replay scrubber + node/edge JSON inspector.
+  - Command Center (`/overview`), Incident Explorer (`/incidents`), Recovery Center (`/recovery`), Policy Studio (`/policies`), and Benchmark Lab (`/benchmarks`).
+- Verified `npm run lint` (`No ESLint warnings or errors`) and `npm run build` cleanly.
+- Verified Python SDK example (`sdk/python/examples/research_pipeline_example.py`) against live FastAPI server on port `8000`.
+- Verified `docker compose build` and `docker compose up -d --wait` (`stratafence-api-1` and `stratafence-web-1` both reached `healthy` state and shut down cleanly).
+- Pending: Live browser UI walkthrough and screenshots once Chrome remote debugging is available (or headless Playwright verification).

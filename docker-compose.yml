@@ -1,0 +1,37 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    ports:
+      - "${API_PORT:-8000}:8000"
+    environment:
+      STRATAFENCE_AI_MODE: ${STRATAFENCE_AI_MODE:-offline}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      STRATAFENCE_GEMINI_MODEL: ${STRATAFENCE_GEMINI_MODEL:-gemini-2.5-flash}
+      STRATAFENCE_ENV: ${STRATAFENCE_ENV:-development}
+      STRATAFENCE_DATABASE_URL: sqlite:////app/data/stratafence.db
+      STRATAFENCE_CORS_ORIGINS: ${STRATAFENCE_CORS_ORIGINS:-http://localhost:3000,http://localhost:3001}
+      STRATAFENCE_ADMIN_TOKEN: ${STRATAFENCE_ADMIN_TOKEN:-dev-local-admin-token}
+    volumes:
+      - stratafence_data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  stratafence_data:
