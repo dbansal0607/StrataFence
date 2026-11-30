@@ -1,9 +1,13 @@
 import { NextRequest } from "next/server";
 
-const INTERNAL_API_BASE =
+const RAW_INTERNAL_API_BASE =
   process.env.STRATAFENCE_INTERNAL_API_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
   "http://127.0.0.1:8000";
+
+const INTERNAL_API_BASE = RAW_INTERNAL_API_BASE.startsWith("http://") || RAW_INTERNAL_API_BASE.startsWith("https://")
+  ? RAW_INTERNAL_API_BASE
+  : `http://${RAW_INTERNAL_API_BASE}`;
 
 async function proxyRequest(
   req: NextRequest,

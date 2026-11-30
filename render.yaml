@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: stratafence-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /ready
+    envVars:
+      - key: STRATAFENCE_ENV
+        value: production
+      - key: STRATAFENCE_AI_MODE
+        value: offline
+      - key: STRATAFENCE_ENABLE_ADMIN_ENDPOINTS
+        value: "false"
+      - key: STRATAFENCE_ALLOW_PUBLIC_LIVE_AI
+        value: "false"
+      - key: STRATAFENCE_RUN_RATE_LIMIT_PER_MINUTE
+        value: "30"
+      - key: STRATAFENCE_DATABASE_URL
+        value: sqlite:////app/data/stratafence.db
+      - key: STRATAFENCE_CORS_ORIGINS
+        value: https://stratafence-web.onrender.com
+
+  - type: web
+    name: stratafence-web
+    runtime: docker
+    plan: free
+    dockerfilePath: ./apps/web/Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        value: proxy
+      - key: STRATAFENCE_INTERNAL_API_URL
+        fromService:
+          type: web
+          name: stratafence-api
+          property: hostport
