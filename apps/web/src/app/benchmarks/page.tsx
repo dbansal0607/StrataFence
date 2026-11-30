@@ -17,14 +17,21 @@ import { api } from "@/lib/api";
 
 export default function BenchmarkLabPage() {
   const qc = useQueryClient();
-  const [adminToken, setAdminToken] = useState("dev-local-admin-token");
+  const [adminToken, setAdminToken] = useState("");
   const [running, setRunning] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+
+  const { data: overview } = useQuery({
+    queryKey: ["overview"],
+    queryFn: api.overview,
+  });
 
   const { data } = useQuery({
     queryKey: ["benchmarks"],
     queryFn: api.getBenchmarks,
   });
+
+  const adminEnabled = Boolean(overview?.admin_endpoints_enabled && overview?.admin_token_configured);
 
   const handleRun = async () => {
     setRunning(true);
@@ -85,21 +92,29 @@ export default function BenchmarkLabPage() {
               type="password"
               value={adminToken}
               onChange={(e) => setAdminToken(e.target.value)}
-              className="w-36 bg-transparent font-mono text-xs text-ink focus:outline-none"
+              placeholder={adminEnabled ? "Enter operator token..." : "Admin disabled (public demo)"}
+              disabled={!adminEnabled}
+              className="w-48 bg-transparent font-mono text-xs text-ink focus:outline-none disabled:opacity-60"
               aria-label="Operator Token"
             />
           </div>
           <button
             type="button"
-            disabled={running}
+            disabled={running || !adminEnabled}
             onClick={handleRun}
             className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-white hover:opacity-95 disabled:opacity-60"
           >
             <Play className="h-3.5 w-3.5" />
-            {running ? "Running 180 Evaluations..." : "Run 60-Case Benchmark"}
+            {running ? "Running 180 Evaluations..." : adminEnabled ? "Run 60-Case Benchmark" : "Benchmark Trigger Restricted"}
           </button>
         </div>
       </div>
+
+      {!adminEnabled && (
+        <div className="rounded-xl border border-border bg-butter/60 px-4 py-2 text-xs text-[#634A04]">
+          Public Demo Mode: triggering the 180-case benchmark requires operator authorization (`STRATAFENCE_ENABLE_ADMIN_ENDPOINTS=true`). Run `python benchmarks/run_benchmark.py` locally or authorize with an operator token.
+        </div>
+      )}
 
       {err && <div className="rounded-xl bg-peach p-3 text-xs font-medium text-[#8A1538]">{err}</div>}
 

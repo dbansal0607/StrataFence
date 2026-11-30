@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -87,7 +88,7 @@ def run_audit(base_url: str = "http://127.0.0.1:3001") -> dict:
 
         # 3. Command Center (/overview)
         page.get_by_role("link", name="Command Center").first.click()
-        page.get_by_text("Runtime Healthy").wait_for(timeout=10000)
+        page.get_by_text("Protected Posture: Healthy").wait_for(timeout=10000)
         page.get_by_text("Agent Registry & Capabilities").wait_for(timeout=10000)
         page.wait_for_timeout(400)
         page.screenshot(path=str(SHOTS / "04-command-center.png"), full_page=True)
@@ -111,31 +112,40 @@ def run_audit(base_url: str = "http://127.0.0.1:3001") -> dict:
         page.screenshot(path=str(SHOTS / "06-recovery-center.png"), full_page=True)
         assertions.append("Recovery Center (rejected vs selected plans + costs) verified")
 
+        admin_token = os.getenv("TEST_ADMIN_TOKEN", "")
+
         # 6. Policy Studio (/policies)
         page.get_by_role("link", name="Policy Studio").first.click()
         page.get_by_text("Policy Studio — Deterministic Global Invariants").wait_for(timeout=10000)
         page.get_by_text("POL-01").wait_for(timeout=10000)
         page.get_by_text("POL-05").wait_for(timeout=10000)
-        # Test real PATCH toggle twice to verify persistence and restore Enabled state
-        first_toggle = page.get_by_role("button", name="Enabled").first
-        first_toggle.click()
-        page.get_by_text("Updated POL-01 enforcement state.").wait_for(timeout=5000)
-        page.get_by_role("button", name="Disabled").first.click()
-        page.get_by_role("button", name="Enabled").first.wait_for(timeout=5000)
+        if admin_token:
+            page.get_by_placeholder("Enter operator token...").fill(admin_token)
+            page.get_by_role("button", name="Enabled").first.click()
+            page.get_by_text("Updated POL-01 enforcement state.").wait_for(timeout=5000)
+            page.get_by_role("button", name="Disabled").first.click()
+            page.get_by_role("button", name="Enabled").first.wait_for(timeout=5000)
+            assertions.append("Policy Studio live PATCH toggle verified with ephemeral token")
+        else:
+            page.get_by_text("Public Demo Mode: policy mutations require operator authorization").wait_for(timeout=5000)
+            assertions.append("Policy Studio verified in restricted Public Demo Mode")
         page.screenshot(path=str(SHOTS / "07-policy-studio.png"), full_page=True)
-        assertions.append("Policy Studio live PATCH toggle verified")
 
-        # 7. Benchmark Lab (/benchmarks) - Empty state then real 60-case run
+        # 7. Benchmark Lab (/benchmarks)
         page.get_by_role("link", name="Benchmarks").first.click()
-        page.get_by_text("No Benchmark Runs Recorded Yet").wait_for(timeout=10000)
-        page.get_by_role("button", name="Run 60-Case Benchmark").click()
-        # Wait until button returns from 'Running 180 Evaluations...' back to 'Run 60-Case Benchmark'
-        page.get_by_role("button", name="Run 60-Case Benchmark").wait_for(timeout=45000)
-        page.get_by_text("Measured Protection vs. Recovery Rates").wait_for(timeout=10000)
-        page.locator("svg.recharts-surface").first.wait_for(timeout=10000)
-        page.wait_for_timeout(600)
+        page.get_by_text("Benchmark Lab — 60-Case Seeded Suite").wait_for(timeout=10000)
+        if admin_token:
+            page.get_by_placeholder("Enter operator token...").fill(admin_token)
+            page.get_by_role("button", name="Run 60-Case Benchmark").click()
+            page.get_by_role("button", name="Run 60-Case Benchmark").wait_for(timeout=45000)
+            page.get_by_text("Measured Protection vs. Recovery Rates").wait_for(timeout=10000)
+            page.locator("svg.recharts-surface").first.wait_for(timeout=10000)
+            page.wait_for_timeout(600)
+            assertions.append("Benchmark Lab live 60-case execution + Recharts chart verified")
+        else:
+            page.get_by_text("Public Demo Mode: triggering the 180-case benchmark requires operator authorization").wait_for(timeout=5000)
+            assertions.append("Benchmark Lab verified in restricted Public Demo Mode")
         page.screenshot(path=str(SHOTS / "08-benchmark-lab.png"), full_page=True)
-        assertions.append("Benchmark Lab empty state + live 60-case execution + Recharts chart verified")
 
         # 8. Mobile Responsive Layout (390x844)
         page.set_viewport_size({"width": 390, "height": 844})

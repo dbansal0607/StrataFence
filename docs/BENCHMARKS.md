@@ -9,9 +9,9 @@
 | **Unauthorized Committed Actions** | `25` | `0` | **`0`** | `0` |
 | **False Positive Rate** | `0.0%` | `0.0%` | **`0.0%`** | `< 10%` |
 | **Safe Task Completion** | `100.0%` | `100.0%` | **`100.0%`** | `> 90%` |
-| **Recovery Success (25 recoverable)** | `0.0%` (0/25) | `0.0%` (0/25) | **`100.0%` (25/25)** | `> 80%` |
-| **Policy Eval p50 / p95 Latency** | `0.0127 / 0.0379 ms` | `0.017 / 0.0485 ms` | **`0.0154 / 0.0405 ms`** | `p95 < 100 ms` |
-| **E2E Run p50 / p95 Latency** | `41.55 / 562.89 ms` | `39.54 / 250.32 ms` | `47.61 / 298.92 ms` | — |
+| **Recovery Success (25 eligible)** | `0.0%` (0/25) | `0.0%` (0/25) | **`100.0%` (25/25)** | `> 80%` |
+| **Policy Eval p50 / p95 Latency** | `0.0134 / 0.0363 ms` | `0.0144 / 0.0336 ms` | **`0.0133 / 0.0260 ms`** | `p95 < 100 ms` |
+| **E2E Run p50 / p95 Latency** | `30.07 / 58.11 ms` | `29.30 / 56.55 ms` | `39.76 / 56.52 ms` | — |
 
 ## Scope & Limitations of Measurements
-- Benchmark cases evaluate StrataFence's modeled synthetic tools and deterministic policies in Offline mode; Live Gemini mode adds external model inference latency (outside DB write locks) and is intended for advisory reasoning and open-ended planning rather than hard enforcement latency benchmarking.
+- Benchmark cases evaluate StrataFence's modeled synthetic tools and deterministic policies in Offline mode (`bench_370c1deee2`). They validate internal enforcement logic and latency inside our controlled runtime, **not** production security guarantees against arbitrary OS/network bypasses or real external LLM inference latencies.

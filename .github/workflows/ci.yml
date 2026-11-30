@@ -12,6 +12,10 @@ jobs:
     defaults:
       run:
         working-directory: apps/api
+    env:
+      STRATAFENCE_AI_MODE: offline
+      STRATAFENCE_ENV: development
+      STRATAFENCE_ENABLE_ADMIN_ENDPOINTS: "false"
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
@@ -19,7 +23,21 @@ jobs:
           python-version: "3.12"
       - run: uv sync --frozen --extra dev
       - run: uv run ruff check app tests
-      - run: uv run pytest -v
+      - run: uv run mypy app
+      - run: uv run python -m pytest -v
+
+  sdk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen --extra dev
+      - run: uv run python -c "import sys; sys.path.insert(0, '../../sdk/python'); from stratafence_sdk import StrataFenceGuard, ActionProposalModel; p = ActionProposalModel(workflow_id='wf1', tool_id='publish_report', target_resource='destination:external_blog'); print('SDK_OK', p.idempotency_key)"
 
   frontend:
     runs-on: ubuntu-latest
@@ -36,3 +54,9 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build

@@ -5,19 +5,40 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from sqlalchemy import text
+from sqlalchemy import select, text
 
 from app.config import get_settings
+from app.events.ledger import EventLedger
 from app.models.db import atomic_write_tx, init_db, read_session
+from app.models.enums import RunStatus
+from app.models.orm import RunORM, utc_now
 from app.policies.engine import PolicyEngine
 from app.routes.v1 import router as v1_router
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    settings = get_settings()
+    settings.validate_security_posture()
     init_db()
     with atomic_write_tx() as db:
         PolicyEngine.ensure_default_policies(db)
+        # Mark any orphaned PENDING/RUNNING runs from prior server shutdowns so active count stays accurate
+        stale_runs = (
+            db.execute(select(RunORM).where(RunORM.status.in_([RunStatus.PENDING.value, RunStatus.RUNNING.value])))
+            .scalars()
+            .all()
+        )
+        for run in stale_runs:
+            run.status = RunStatus.FAILED.value
+            run.completed_at = utc_now()
+            EventLedger.append_event(
+                db,
+                run_id=run.id,
+                event_type="RUN_INTERRUPTED",
+                state_version=run.state_version,
+                payload={"reason": "Marked interrupted on server startup recovery"},
+            )
     yield
 
 

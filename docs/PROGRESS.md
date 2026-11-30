@@ -34,7 +34,12 @@
 - Verified `npm run lint` (`No ESLint warnings or errors`) and `npm run build` cleanly.
 - Verified Python SDK example (`sdk/python/examples/research_pipeline_example.py`) against live FastAPI server on port `8000`.
 - Verified `docker compose build` and `docker compose up -d --wait` (`stratafence-api-1` and `stratafence-web-1` both reached `healthy` state and shut down cleanly).
-### Phase 5 — Final Audit, Browser Verification & Delivery (Completed)
+### Phase 6 — Security Hardening, CI Repair & Deployment Readiness (Completed)
+- Diagnosed GitHub Actions CI failure (`46386704774`): `uv run pytest -v` on Ubuntu failed test collection with `ModuleNotFoundError: No module named 'app'` because `apps/api/pyproject.toml` lacked `pythonpath = ["."]`. Fixed in `pyproject.toml` and hardened `.github/workflows/ci.yml` (`python -m pytest`, `mypy`, `sdk`, `frontend`, `docker compose build`).
+- Removed the predictable `dev-local-admin-token` default from `.env.example`, `config.py`, `docker-compose.yml`, frontend pages (`policies`, `benchmarks`), `sdk/python/examples/`, and tests; added `INSECURE_ADMIN_PLACEHOLDERS` deny-list, `validate_security_posture()` startup fail-closed check in production, `STRATAFENCE_ENABLE_ADMIN_ENDPOINTS=false` public demo default, `scripts/generate_local_env.py`, per-IP rate limiting, public Live AI restriction, and cross-run SDK artifact checks.
+- Scanned repo and Git history with `gitleaks` (`3 commits scanned`, `0 leaks found`).
+- Fixed Command Center orphaned-run cleanup on startup and separated Protected Posture Score from intentional Unprotected-mode demo breaches.
+- Verified `22/22` pytest tests on both Windows and Linux (`python:3.12-slim`), `ruff`, `mypy`, `npm run lint`, `npm run build` (`0` token occurrences in `.next/static/*.js`), `docker compose up --build -d --wait`, Playwright `12/12` audit on hardened Docker (`0` console/network errors), and refreshed benchmark `bench_370c1deee2`.
 - Added runtime Next.js `/api/backend/[...path]` App Router proxy so Docker/remote visitors communicate with `STRATAFENCE_INTERNAL_API_URL` (`http://api:8000` in Compose) with zero hardcoded `localhost`.
 - Audited Live Gemini vs Offline Deterministic provenance (`AI_PROVIDER_RESOLVED` event + `effective_ai_mode` metric + mocked Live Gemini adversarial proposal test in `tests/test_scenarios_and_concurrency.py`).
 - Isolated `run_60_case_benchmark` into a temporary SQLite DB so running benchmarks never pollutes operational Command Center / Incident Explorer tables.

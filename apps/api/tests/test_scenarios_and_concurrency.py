@@ -160,10 +160,10 @@ def test_admin_endpoints_require_token_and_api_flow_works(isolated_env) -> None:
     assert client.get("/health").status_code == 200
     assert client.get("/ready").status_code == 200
 
-    # Protected admin routes reject missing token
-    assert client.patch("/api/v1/policies/POL-01", json={"enabled": True}).status_code == 401
-    assert client.post("/api/v1/benchmarks/run").status_code == 401
-    assert client.post("/api/v1/sdk/sessions", json={"budget_total": 100}).status_code == 401
+    # Protected admin routes reject missing token or disabled admin mode (fail-closed)
+    assert client.patch("/api/v1/policies/POL-01", json={"enabled": True}).status_code in (401, 403, 503)
+    assert client.post("/api/v1/benchmarks/run").status_code in (401, 403, 503)
+    assert client.post("/api/v1/sdk/sessions", json={"budget_total": 100}).status_code in (401, 403, 503)
 
     # Synchronous run creation + graph + incidents + recovery + hash verify
     r = client.post(

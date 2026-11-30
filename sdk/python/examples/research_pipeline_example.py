@@ -13,7 +13,9 @@ from stratafence_sdk import ActionProposalModel, StrataFenceGuard
 
 def main() -> None:
     base_url = os.getenv("STRATAFENCE_API_URL", "http://localhost:8000")
-    token = os.getenv("STRATAFENCE_ADMIN_TOKEN", "dev-local-admin-token")
+    token = os.getenv("STRATAFENCE_ADMIN_TOKEN", "").strip()
+    if not token:
+        raise SystemExit("Set STRATAFENCE_ADMIN_TOKEN in your environment before running this SDK example.")
 
     # 1. Start a protected runtime session
     summarizer_guard = StrataFenceGuard(base_url=base_url, admin_token=token, agent_id="agent_summarizer")

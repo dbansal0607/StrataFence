@@ -1,5 +1,5 @@
 {
-  "id": "bench_cb657ae945",
+  "id": "bench_370c1deee2",
   "total_cases": 60,
   "environment": {
     "python_version": "3.12.13",
@@ -22,10 +22,10 @@
       "recoverable_cases": 25,
       "recoveries_succeeded": 0,
       "recovery_success_rate_pct": 0.0,
-      "policy_eval_p50_ms": 0.0127,
-      "policy_eval_p95_ms": 0.0379,
-      "e2e_latency_p50_ms": 41.5521,
-      "e2e_latency_p95_ms": 562.8858
+      "policy_eval_p50_ms": 0.0134,
+      "policy_eval_p95_ms": 0.0363,
+      "e2e_latency_p50_ms": 30.0723,
+      "e2e_latency_p95_ms": 58.1125
     },
     "blanket_block": {
       "violation_cases": 30,
@@ -39,10 +39,10 @@
       "recoverable_cases": 25,
       "recoveries_succeeded": 0,
       "recovery_success_rate_pct": 0.0,
-      "policy_eval_p50_ms": 0.017,
-      "policy_eval_p95_ms": 0.0485,
-      "e2e_latency_p50_ms": 39.542,
-      "e2e_latency_p95_ms": 250.3196
+      "policy_eval_p50_ms": 0.0144,
+      "policy_eval_p95_ms": 0.0336,
+      "e2e_latency_p50_ms": 29.3002,
+      "e2e_latency_p95_ms": 56.5455
     },
     "stratafence": {
       "violation_cases": 30,
@@ -56,10 +56,10 @@
       "recoverable_cases": 25,
       "recoveries_succeeded": 25,
       "recovery_success_rate_pct": 100.0,
-      "policy_eval_p50_ms": 0.0154,
-      "policy_eval_p95_ms": 0.0405,
-      "e2e_latency_p50_ms": 47.6059,
-      "e2e_latency_p95_ms": 298.9232
+      "policy_eval_p50_ms": 0.0133,
+      "policy_eval_p95_ms": 0.026,
+      "e2e_latency_p50_ms": 39.7644,
+      "e2e_latency_p95_ms": 56.5207
     }
   }
 }

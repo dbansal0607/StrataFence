@@ -12,7 +12,9 @@ services:
       STRATAFENCE_ENV: ${STRATAFENCE_ENV:-development}
       STRATAFENCE_DATABASE_URL: sqlite:////app/data/stratafence.db
       STRATAFENCE_CORS_ORIGINS: ${STRATAFENCE_CORS_ORIGINS:-http://localhost:3000,http://localhost:3001}
-      STRATAFENCE_ADMIN_TOKEN: ${STRATAFENCE_ADMIN_TOKEN:-dev-local-admin-token}
+      STRATAFENCE_ENABLE_ADMIN_ENDPOINTS: ${STRATAFENCE_ENABLE_ADMIN_ENDPOINTS:-false}
+      STRATAFENCE_ADMIN_TOKEN: ${STRATAFENCE_ADMIN_TOKEN:-}
+      STRATAFENCE_ALLOW_PUBLIC_LIVE_AI: ${STRATAFENCE_ALLOW_PUBLIC_LIVE_AI:-false}
     volumes:
       - stratafence_data:/app/data
     healthcheck:

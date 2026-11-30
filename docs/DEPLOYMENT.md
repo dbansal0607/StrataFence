@@ -26,10 +26,13 @@ $env:STRATAFENCE_INTERNAL_API_URL="http://127.0.0.1:8000"
 npm run dev -- --port 3000
 ```
 
-## 3. Public Cloud Deployment Readiness (No Paid Provisioning Performed)
+## 3. Public Cloud Deployment Readiness & Secure Admin Setup (No Paid Provisioning Performed)
 Both `apps/api/Dockerfile` (non-root `stratafence`, Python 3.12) and `apps/web/Dockerfile` (non-root `nextjs`, Next.js standalone) are ready for Render, Fly.io, Railway, or Google Cloud Run:
-- **Backend Service (`apps/api/Dockerfile`):** Set `STRATAFENCE_ENV=production`, `STRATAFENCE_ADMIN_TOKEN=<strong-random-secret>`, `STRATAFENCE_AI_MODE=offline` (or `live` with `GEMINI_API_KEY`), and attach a persistent volume at `/app/data`.
+- **Public Demo Default (Recommended for Open Hackathon Links):** Leave `STRATAFENCE_ENABLE_ADMIN_ENDPOINTS=false` and `STRATAFENCE_ALLOW_PUBLIC_LIVE_AI=false`. Visitors can run all 3 offline scenarios, inspect topology/replay/incidents/recoveries, and view policies/benchmarks read-only without exposing policy mutation, benchmark triggers, or Gemini API spend.
+- **Operator-Enabled Production:** Set `STRATAFENCE_ENV=production`, `STRATAFENCE_ENABLE_ADMIN_ENDPOINTS=true`, and generate a `>=24`-character random `STRATAFENCE_ADMIN_TOKEN` (`python -c "import secrets; print(secrets.token_urlsafe(32))"`). Startup fails closed if `STRATAFENCE_ADMIN_TOKEN` is missing, weak, or a known placeholder.
+- **Local Operator Setup Helper:** Run `python scripts/generate_local_env.py` to create a gitignored `.env` with a fresh random local admin token.
 - **Frontend Service (`apps/web/Dockerfile`):** Set `NEXT_PUBLIC_API_URL=proxy` and runtime `STRATAFENCE_INTERNAL_API_URL=https://<your-api-internal-or-public-url>`.
+- **SQLite Persistence Limitation:** Single-writer SQLite WAL assumes a single backend replica with an attached persistent volume (`/app/data`); horizontal multi-replica scaling requires migrating to PostgreSQL with `SERIALIZABLE` / advisory locking.
 
 ## 4. Enabling Optional Live Gemini Mode
 Set `STRATAFENCE_AI_MODE=live` and `GEMINI_API_KEY=<your-key>` in `.env` (never commit `.env`), or select **Live Gemini** in the Security Playground UI when the backend is configured with a key.

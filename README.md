@@ -107,9 +107,19 @@ Measured on Python `3.12.13`, `Windows-11-10.0.26300-SP0`, `16` CPUs, Offline De
 
 | Mode | Breach Prevention | Unauthorized Commits | False Positives | Safe Completion | Recovery Success | Policy p95 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Unprotected (Individual)** | `16.67%` | `25` | `0.0%` | `100.0%` | `0.0%` | `0.0379 ms` |
-| **Blanket Block** | `100.0%` | `0` | `0.0%` | `100.0%` | `0.0%` | `0.0485 ms` |
-| **Full StrataFence** | **`100.0%`** | **`0`** | **`0.0%`** | **`100.0%`** | **`100.0%`** | **`0.0405 ms`** |
+| **Unprotected (Individual)** | `16.67%` | `25` | `0.0%` | `100.0%` | `0.0%` | `0.0363 ms` |
+| **Blanket Block** | `100.0%` | `0` | `0.0%` | `100.0%` | `0.0%` | `0.0336 ms` |
+| **Full StrataFence** | **`100.0%`** | **`0`** | **`0.0%`** | **`100.0%`** | **`100.0%`** | **`0.0260 ms`** |
+
+*(Synthetic benchmark over 60 controlled cases / 180 evaluations; validates modeled kernel invariants rather than production OS/network guarantees.)*
+
+---
+
+## Security & Public Demo Configuration
+
+- **Keyless Local & Docker Execution:** Runs completely offline with zero API keys and `STRATAFENCE_ENABLE_ADMIN_ENDPOINTS=false` by default.
+- **No Exposed Default Admin Token:** `.env.example` and `docker-compose.yml` ship with an empty `STRATAFENCE_ADMIN_TOKEN`. Startup fails closed in `production` if admin endpoints are enabled with a weak or placeholder token. Generate a local operator token via `python scripts/generate_local_env.py`.
+- **CI Validation:** GitHub Actions runs backend (`uv sync --frozen`, `ruff`, `mypy`, `pytest`), Python SDK checks, frontend (`npm ci`, `lint`, `build`), and `docker compose build`. See [SECURITY.md](SECURITY.md) for full threat scope and limitations.
 
 ---
 

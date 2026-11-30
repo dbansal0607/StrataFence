@@ -26,6 +26,7 @@ export default function CommandCenterPage() {
   });
 
   const health = Number(overview?.health_score ?? 100);
+  const healthStatus = String(overview?.health_status ?? "Healthy");
   const dashOffset = 251.2 - (251.2 * Math.min(100, Math.max(0, health))) / 100;
 
   return (
@@ -55,11 +56,21 @@ export default function CommandCenterPage() {
               </div>
             </div>
             <div>
-              <span className="inline-flex items-center gap-1 rounded-full bg-mint px-2.5 py-0.5 text-[11px] font-semibold text-[#165B3D]">
-                <CheckCircle2 className="h-3 w-3" /> Runtime Healthy
+              <span
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                  healthStatus === "Healthy"
+                    ? "bg-mint text-[#165B3D]"
+                    : healthStatus === "Attention"
+                    ? "bg-butter text-[#634A04]"
+                    : "bg-peach text-[#8A1538]"
+                }`}
+              >
+                <CheckCircle2 className="h-3 w-3" /> Protected Posture: {healthStatus}
               </span>
               <h1 className="mt-2 text-base font-semibold text-ink">Command Center</h1>
-              <p className="text-xs text-muted">Live metrics derived from SQLite state.</p>
+              <p className="text-xs text-muted">
+                Protected runs score ({overview?.protected_breaches ?? 0} protected breaches).
+              </p>
             </div>
           </div>
         </div>

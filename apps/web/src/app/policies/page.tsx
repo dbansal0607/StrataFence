@@ -7,13 +7,20 @@ import { api } from "@/lib/api";
 
 export default function PolicyStudioPage() {
   const qc = useQueryClient();
-  const [adminToken, setAdminToken] = useState("dev-local-admin-token");
+  const [adminToken, setAdminToken] = useState("");
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  const { data: overview } = useQuery({
+    queryKey: ["overview"],
+    queryFn: api.overview,
+  });
 
   const { data: policies } = useQuery({
     queryKey: ["policies"],
     queryFn: api.listPolicies,
   });
+
+  const adminEnabled = Boolean(overview?.admin_endpoints_enabled && overview?.admin_token_configured);
 
   const handleToggle = async (id: string, currentEnabled: boolean) => {
     setStatusMsg(null);
@@ -45,11 +52,18 @@ export default function PolicyStudioPage() {
             type="password"
             value={adminToken}
             onChange={(e) => setAdminToken(e.target.value)}
-            placeholder="Operator Token"
-            className="w-44 bg-transparent font-mono text-xs text-ink focus:outline-none"
+            placeholder={adminEnabled ? "Enter operator token..." : "Admin disabled (public demo)"}
+            disabled={!adminEnabled}
+            className="w-52 bg-transparent font-mono text-xs text-ink focus:outline-none disabled:opacity-60"
           />
         </div>
       </div>
+
+      {!adminEnabled && (
+        <div className="rounded-xl border border-border bg-butter/60 px-4 py-2 text-xs text-[#634A04]">
+          Public Demo Mode: policy mutations require operator authorization and a configured server-side secret (`STRATAFENCE_ENABLE_ADMIN_ENDPOINTS=true`). Viewing live enforced policies in read-only mode.
+        </div>
+      )}
 
       {statusMsg && (
         <div className="rounded-xl border border-border bg-lavender/40 px-4 py-2 text-xs font-medium text-ink">
